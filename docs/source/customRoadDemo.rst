@@ -61,6 +61,7 @@ Architecture Overview
    +-------------------------------|---------------------------------------+
                                    | AddSegments* / RemoveSegments
                                    | CreateCustomRuntimeNode*
+                                   | RemoveCustomRuntimeNode*
                                    v
    +-----------------------------------------------------------------------+
    |  3. RUNTIME MANAGER [RuntimeRoadManagerCustom]                        |
@@ -614,18 +615,33 @@ Manager Interaction Methods
 ``RuntimeRoadManagerCustom``
   The main runtime engine manager coordinating initialization, stitching, lifecycle tracking, and destruction of entities within the ECS world. Refers directly to **RuntimeRoadManagerCustom.cs**.
 
-  **Properties & Fields:**
+  **Properties & Events:**
 
   .. list-table::
-     :widths: 30 20 50
+     :widths: 30 25 45
      :header-rows: 1
 
      * - Name
        - Type
        - Description
+     * - ``Instance``
+       - ``static RuntimeRoadManagerCustom``
+       - Global singleton reference to the active manager instance in the scene.
      * - ``InProgress``
        - ``bool``
-       - Returns true if there is an active asynchronous construction or processing batch currently executing.
+       - Returns ``true`` if an asynchronous segment processing batch is currently executing. Check before calling ``AddSegments`` or ``AddSegmentsSync``.
+     * - ``MergeNeighbour``
+       - ``bool``
+       - Controls whether overlapping boundary nodes of adjacent segments merge into shared ECS entities (Default: ``true``).
+     * - ``OnComplete``
+       - ``event Action``
+       - Invoked after a segment registration batch finishes processing and graph integration completes.
+     * - ``OnAdded``
+       - ``event Action<List<RuntimeSegmentCustom>>``
+       - Invoked with the list of newly registered segments once they have been added to the ECS world.
+     * - ``OnRemoved``
+       - ``event Action<List<RuntimeSegmentCustom>>``
+       - Invoked with the list of removed segments after their graph data and entities have been cleaned up.
 
   **Public Methods:**
 
@@ -648,12 +664,39 @@ Manager Interaction Methods
      * - ``AddSegmentsBatchedAsync``
        - ``Task (List<RuntimeSegmentCustom> segments, Action<List<RuntimeSegmentCustom>> onResult = null, int addSegmentPerIteration = 20)``
        - A fully async/await compatible batched wrapper task that completes when all requested segments have been incrementally processed and loaded into the active world state.
-     * - ``CreateCustomRuntimeNodes``
-       - ``void (List<PedestrianNodeData> pedestrianNodes)``
-       - Low-level initialization loop that processes a collection of pedestrian nodes, pre-calculating boundaries, checking crosswalk links, and registering them within the simulation grid. **Note:** Requires the ``runtimePedestrianNodes`` feature flag to be enabled in the manager's Inspector.
-     * - ``CreateCustomRuntimeNode``
-       - ``void (PedestrianNodeData pedestrianNode)``
-       - Low-level method to initialize a single pedestrian node. It generates its runtime tracking ID, sets up connections with neighboring nodes, and prepares its position data for the pedestrian simulation hash grid. **Note:** Requires the ``runtimePedestrianNodes`` feature flag to be enabled in the manager's Inspector.
      * - ``RemoveSegments``
        - ``void (List<RuntimeSegmentCustom> segments)``
-       - Immediately removes and cleans up the specified list of road segments. It clears spatial hash index positions, removes tracking data from neighbor nodes, and unloads any live simulation entities safely.
+       - Immediately removes and cleans up the specified list of road segments. Clears spatial hash index positions, removes tracking data from neighbor nodes, and unloads live simulation entities safely.
+     * - ``CreateCustomRuntimeNode``
+       - ``PedestrianNodeData (Vector3 position)``
+       - Creates and registers a standalone pedestrian node (e.g., building entrance) at the specified world position not bound to a road segment. **Note:** Requires ``runtimePedestrianNodes`` enabled in the Inspector.
+     * - ``CreateCustomRuntimeNode``
+       - ``void (PedestrianNodeData nodeData)``
+       - Registers an existing standalone ``PedestrianNodeData`` instance into the ECS world and spatial hash grid. **Note:** Requires ``runtimePedestrianNodes`` enabled in the Inspector.
+     * - ``CreateCustomRuntimeNodes``
+       - ``void (List<PedestrianNodeData> nodeDatas)``
+       - Batch-registers a list of standalone pedestrian nodes into the ECS world and spatial hash grid. **Note:** Requires ``runtimePedestrianNodes`` enabled in the Inspector.
+     * - ``RemoveCustomRuntimeNode``
+       - ``void (PedestrianNodeData runtimeNode)``
+       - Removes a single standalone pedestrian node from the spatial hash grid, cleans up all its C# and ECS connections with neighboring nodes, and destroys its entity.
+     * - ``RemoveCustomRuntimeNodes``
+       - ``void (List<PedestrianNodeData> nodesToRemove)``
+       - Removes multiple standalone pedestrian nodes at once, cleaning up spatial hash entries, cross-references on surviving neighbors, and destroying their ECS entities.
+     * - ``AddCustomNodeConnection``
+       - ``void (PedestrianNodeData nodeA, PedestrianNodeData nodeB)``
+       - Creates a bidirectional link between two pedestrian nodes via ``CustomConnectedNodes`` and updates their ECS connection buffers.
+     * - ``RemoveCustomNodeConnection``
+       - ``bool (PedestrianNodeData nodeA, PedestrianNodeData nodeB)``
+       - Removes the bidirectional custom connection between two pedestrian nodes on both the C# and ECS sides. Returns ``true`` if the connection existed.
+     * - ``LinkRuntimeToRoadSystem``
+       - ``void (PedestrianNodeData runtimeNode)`` / ``void (PedestrianNodeData runtimeNode, float maxDistance)``
+       - Automatically connects a standalone pedestrian node to the 1 or 2 closest road pedestrian nodes within ``autoConnectRadius`` (or ``maxDistance``).
+     * - ``FindNodesInRadiusNonAlloc``
+       - ``void (Vector3 position, float radius, List<PedestrianNodeData> results)``
+       - Queries the internal pedestrian spatial hash grid without GC allocations and fills ``results`` with all nodes within ``radius``.
+     * - ``GetPedestrianNodeEntity``
+       - ``Entity (PedestrianNodeData pedestrianNodeData)``
+       - Returns the ECS ``Entity`` associated with the specified ``PedestrianNodeData``, or ``Entity.Null`` if not found.
+     * - ``GetTrafficNodeEntity``
+       - ``Entity (TrafficNodeData node, int laneIndex, bool external = false)``
+       - Returns the ECS ``Entity`` for a specific lane of a ``TrafficNodeData`` (``external = false`` for forward/right lanes, ``true`` for opposite/left lanes).

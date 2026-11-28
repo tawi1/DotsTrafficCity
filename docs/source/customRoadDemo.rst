@@ -115,6 +115,28 @@ Rather than manually adding nodes and paths directly into internal segment colle
    **The Traffic Node Rotation Rule:**
    To align with the internal traffic navigation matrix, the rotation of an entry boundary node must look **backwards** (:ref:`oriented in the opposite direction <trafficNodeRotation>`) relative to the track's path direction. Exit nodes face the natural forward path direction.
 
+.. code-block:: text
+
+   Top-down view (right-hand traffic, node Forward points outward):
+
+             [Straight Road]                       [Intersection]
+                                  Shared Pos
+   <- Fwd                Fwd ->   (50, 0, 35)   <- Fwd
+   +--------------------------+        |        +-------------------+
+   |   <-- backwardPath <--   |        v        |   <-- to exit <-- |
+  [N0]                      [N1] ============ [N0]       ...
+   |   --> forwardPath  -->   |                 |   --> turns  -->  |
+   +--------------------------+                 +-------------------+
+   entryNode                exitNode          southNode
+   (Index 0)                (Index 1)         (Index 0)
+
+   exitNode.Position == southNode.Position
+   southNode.Rotation == exitNode.Rotation * Quaternion.Euler(0, 180, 0)
+
+* ``entryNode`` (``N0``) and ``exitNode`` (``N1``) — boundary ``TrafficNodeData`` instances of the straight road; ``southNode`` (``N0``) — the connecting boundary node of the intersection at ``(50, 0, 35)``.
+* ``Fwd`` — the node's forward orientation (``Rotation * Vector3.forward``), always pointing **outward** from its segment (opposite to the incoming traffic direction).
+* ``forwardPath`` / ``backwardPath`` — right-hand entry paths owned by ``entryNode`` and ``exitNode`` respectively. Across the ``exitNode``–``southNode`` seam, ``forwardPath`` flows directly into ``southNode``'s paths, while opposing intersection paths exit into ``backwardPath``.
+
 Setup the boundary structures dynamically based on your path direction. In this example, the straight road ends at ``(50f, 0f, 35f)``, which acts as the entry boundary for the next intersection segment:
 
 .. code-block:: csharp
@@ -190,7 +212,7 @@ Step 3: Designing Pedestrian Navigation Nodes
 Pedestrian simulation tracks are defined using sequences of coordinates. To add pedestrian paths or crosswalks to your segment, avoid manual node initialization. Instead, simply pass your list of ``Vector3`` positions directly into the ``AddPedestrianNodes`` API method.
 
 * **Regular Sidewalks**: Pass a sequential list of positions representing sidewalk coordinates. The ``crosswalk`` optional parameter defaults to ``false``.
-* **Pedestrian Crosswalks**: To construct a functioning crosswalk link, representing opposite sides of the traffic lanes, and you **must set the crosswalk parameter to true**.
+* **Pedestrian Crosswalks**: To construct a functioning crosswalk link representing opposite sides of the traffic lanes, you **must set the crosswalk parameter to true**.
 
 .. important::
    **Automatic Crosswalk Stitching:**
@@ -220,7 +242,7 @@ Procedural Example: Connecting a Straight Road to a 4-Way Intersection
 This example demonstrates how to programmatically initialize a complex junction entity—a classic **4-Way X-Intersection**—where its southern boundary node seamlessly connects to the straight road created above by sharing the exact same position:
 
 .. note::
-   **Automated Intersection Generation**: Constructing all turn paths, curves, and connections for complex crossroads manually can be time-consuming. You can use ``RuntimeGenerationUtils.GenerateAutoCrossroad()`` to generate all inner turn paths, U-turns, and crosswalks automatically from boundary node positions. See the :ref:`Custom Runtime Segment Generation <customRuntimeSegment>` documentation for full details.
+   **Automated Intersection Generation**: Constructing all turn paths, curves, and connections for complex crossroads manually can be time-consuming. You can use ``RuntimeGenerationUtils.GenerateAutoCrossroad()`` to generate all inner straight/turn paths, crosswalks, and pedestrian links automatically from boundary node positions. See the :ref:`Custom Runtime Segment Generation <customRuntimeSegment>` documentation for full details.
 
 .. note::
    **Intersection Paths Simplification:**

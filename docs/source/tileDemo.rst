@@ -3,7 +3,11 @@
 Runtime Tile Demo
 =================
 
-Sample scene showing how to create a tile-based city builder using runtime road generation.
+Sample scene showing how to create a tile-based city builder using pre-baked tile prefabs and runtime road generation.
+
+.. note::
+
+   This approach is based on **tile prefabs** (``RuntimeSegment`` GameObjects configured in the Unity Editor). If you want to generate and register roads purely from runtime data without using prefabs, see the :ref:`Custom Road Demo <customRoadDemo>` and :ref:`Custom Runtime Segment Generation <customRuntimeSegment>` guides instead.
 
 Installation
 ------------
@@ -17,7 +21,7 @@ Installation
 Demo Controls
 -------------
 
-* **Desktop (``TileGameInput`` + ``CameraMover``):**
+* **Desktop (TileGameInput + CameraMover):**
 
   * ``E`` — place or remove a tile (in ``TileMode``).
   * ``CapsLock`` — rotate the selected tile by 90°.
@@ -25,7 +29,7 @@ Demo Controls
   * ``Left Mouse Button`` — select an entity and assign a destination (in ``TrafficPathMode`` / ``PedestrianPathMode``).
   * Move the cursor to the edges of the screen to pan the camera.
 
-* **Mobile (``TileGameMobileInput`` + ``TileGameMobileUI`` + ``CameraMobileMover``):**
+* **Mobile (TileGameMobileInput + TileGameMobileUI + CameraMobileMover):**
 
   * Drag on the screen to pan the camera.
   * Use the on-screen **Action**, **Rotate**, and **Unselect** buttons when a tile or remove mode is active.
@@ -185,8 +189,8 @@ Navigation & Path Selection Modes
 
 In addition to tile building (``TileMode``), the demo includes interactive custom pathfinding modes for traffic (``TrafficPathMode``) and pedestrians (``PedestrianPathMode``). When road segments are added or removed at runtime, ``RuntimeRoadManager`` automatically calls ``RecalculateAllTargets()`` on active custom path services to update routes.
 
-* **``TrafficPathSelector``** — selects traffic entities and supports both ``Node`` and ``CustomPoint`` destination types (automatically registers ``PathHashMapSystem`` when ``CustomPoint`` is selected).
-* **``PedestrianPathSelector``** — selects pedestrian entities and supports ``Node`` destinations.
+* ``TrafficPathSelector`` — selects traffic entities and supports both ``Node`` and ``CustomPoint`` destination types (automatically registers ``PathHashMapSystem`` when ``CustomPoint`` is selected).
+* ``PedestrianPathSelector`` — selects pedestrian entities and supports ``Node`` destinations.
 * **Surface detection** — ``PathSelectorBase`` supports ``FlatPlane`` (horizontal plane at ``Y = 0``) or physics ``Raycast`` (filtered by ``Surface Mask``).
 * **Visual feedback:**
 
@@ -322,22 +326,22 @@ Scene Hierarchy
 	.. image:: /images/road/runtimeRoad/structure1.png
 
 #. **Camera** — sample camera of the Tile demo **[optional]**.
-#. **TileGameUI** — sample UI manager (tile grid, pages, variant popups, remove mode, and game mode switching), used by ``TileGameManager``. Includes ``TileGameMobileUI`` for touch controls **[optional, can be replaced by an implementation of ``TileGameUIBase``]**.
+#. **TileGameUI** — sample UI manager (tile grid, pages, variant popups, remove mode, and game mode switching), used by ``TileGameManager``. Includes ``TileGameMobileUI`` for touch controls **[optional, can be replaced by an implementation of TileGameUIBase]**.
 #. **CullPoint** — :ref:`Cull point <cullPointInfo>` of the scene **[required]**.
 #. **CameraFollowObject** — follow and aim point of the ``Camera``, controlled by ``CameraMover`` / ``CameraMobileMover`` **[optional]**.
 #. **CameraMover** — controls movement of the ``Camera`` aim point (``CameraMoverSelector`` switches between ``CameraMover`` on desktop and ``CameraMobileMover`` on mobile) **[optional]**.
 #. **MapBounds** — ``CameraMapBounds`` limiting the movement of ``CameraFollowObject``, used by ``CameraMover`` / ``CameraMobileMover`` **[optional]**.
-#. **Input** — user input handler for the tile demo (``TileGameInput`` for desktop, ``TileGameMobileInput`` for mobile), used by ``TileGameManager`` **[optional, can be replaced by an implementation of ``TileGameInputBase``]**.
+#. **Input** — user input handler for the tile demo (``TileGameInput`` for desktop, ``TileGameMobileInput`` for mobile), used by ``TileGameManager`` **[optional, can be replaced by an implementation of TileGameInputBase]**.
 #. **TileGameManager** — main sample manager that orchestrates UI, input, game modes (``TileMode``, ``TrafficPathMode``, ``PedestrianPathMode``), and placement logic. Supports pre-placed ``Initial Scene Tiles`` (use the **FindInitialObjects** button in the inspector to auto-collect them) and optional prefab validation on startup (``Validate Factory At Start``) **[required, only if you are using RuntimeTileRoad demo scripts]**.
 #. **RuntimeRoadTilePlacer** — manager responsible for grid snapping, placement, removal, previews, and neighbor recalculation (configured via ``TileGameSettings``) **[required, only if you are using RuntimeTileRoad demo scripts]**.
 
-   * **TileGrid** — map of tiles currently placed in the scene **[optional, can be replaced by an implementation of ``TileGridBase``]**.
-   * **GridSceneView** — grid and remove-cell visualization in the scene **[optional, can be replaced by an implementation of ``GridSceneViewBase``]**.
-   * **PreviewService** — renders a preview of a tile (and recalculated neighbors) before placement **[optional, can be replaced by an implementation of ``PreviewServiceBase``]**.
+   * **TileGrid** — map of tiles currently placed in the scene **[optional, can be replaced by an implementation of TileGridBase]**.
+   * **GridSceneView** — grid and remove-cell visualization in the scene **[optional, can be replaced by an implementation of GridSceneViewBase]**.
+   * **PreviewService** — renders a preview of a tile (and recalculated neighbors) before placement **[optional, can be replaced by an implementation of PreviewServiceBase]**.
 
 #. **RuntimeRoadManager** — core manager that converts ``RuntimeSegment`` roads into the entity road graph **[required]**.
-#. **GridBounds** — limits the map cells available for tile placement, used by ``RuntimeRoadTilePlacer`` **[optional, can be replaced by an implementation of ``GridBoundsBase``]**.
-#. **TileFactory** — factory storing ``Tile Presets`` (pages and variants), used by ``TileGameManager`` and ``RuntimeRoadTilePlacer`` **[optional, can be replaced by an implementation of ``TileFactoryBase``]**.
+#. **GridBounds** — limits the map cells available for tile placement, used by ``RuntimeRoadTilePlacer`` **[optional, can be replaced by an implementation of GridBoundsBase]**.
+#. **TileFactory** — factory storing ``Tile Presets`` (pages and variants), used by ``TileGameManager`` and ``RuntimeRoadTilePlacer`` **[optional, can be replaced by an implementation of TileFactoryBase]**.
 #. **Tiles** — parent transform for spawned tiles, used by ``RuntimeRoadTilePlacer`` **[optional]**.
 #. **Plane** — visual ground plane of the scene (cursor raycasting uses a mathematical horizontal plane at ``Y = 0``) **[optional]**.
 

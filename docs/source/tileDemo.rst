@@ -19,9 +19,10 @@ Demo Controls
 
 * **Desktop (``TileGameInput`` + ``CameraMover``):**
 
-  * ``E`` — place or remove a tile.
+  * ``E`` — place or remove a tile (in ``TileMode``).
   * ``CapsLock`` — rotate the selected tile by 90°.
   * ``Esc`` — unselect the current tile or mode.
+  * ``Left Mouse Button`` — select an entity and assign a destination (in ``TrafficPathMode`` / ``PedestrianPathMode``).
   * Move the cursor to the edges of the screen to pan the camera.
 
 * **Mobile (``TileGameMobileInput`` + ``TileGameMobileUI`` + ``CameraMobileMover``):**
@@ -179,6 +180,21 @@ Useful ``RuntimeRoadManager`` API members for custom workflows:
 * ``DisableSimulation()`` / ``ResumeSimulation()`` — pauses or resumes traffic and pedestrian spawners.
 * ``ForceTrafficSpawn()`` / ``ForceTrafficSpawnAsync()`` — triggers an immediate or asynchronous initial spawn of traffic and pedestrians.
 
+Navigation & Path Selection Modes
+---------------------------------
+
+In addition to tile building (``TileMode``), the demo includes interactive custom pathfinding modes for traffic (``TrafficPathMode``) and pedestrians (``PedestrianPathMode``). When road segments are added or removed at runtime, ``RuntimeRoadManager`` automatically calls ``RecalculateAllTargets()`` on active custom path services to update routes.
+
+* **``TrafficPathSelector``** — selects traffic entities and supports both ``Node`` and ``CustomPoint`` destination types (automatically registers ``PathHashMapSystem`` when ``CustomPoint`` is selected).
+* **``PedestrianPathSelector``** — selects pedestrian entities and supports ``Node`` destinations.
+* **Surface detection** — ``PathSelectorBase`` supports ``FlatPlane`` (horizontal plane at ``Y = 0``) or physics ``Raycast`` (filtered by ``Surface Mask``).
+* **Visual feedback:**
+
+  * ``EntityPathLineDrawer`` (inherits ``EntityPathDrawerBase``) — draws the calculated route preview using a ``LineRenderer`` (turns red if no path is found).
+  * ``BoundingRendererService`` (inherits ``BoundingRendererServiceBase``) — instantiates a ``BoundingRendererBase`` prefab around tracked entities (built-in implementations: ``BoundingBoxRenderer`` using ``BoundsComponent`` for vehicles, and ``CircleLineRenderer`` for circular indicators with a **Setup Circle** inspector button). Bounds are colored by path status: **Green** (selected), **Blue** (``OnTheWay``), **Magenta** (``Found``), **Yellow** (``WaitingForPath`` / ``Complete``), **Red** (``NotFound`` / ``TargetNotExist``).
+
+* **Manual start** — when ``Auto Start On Found`` is disabled in :ref:`Selector Settings <runtimeSelectorSettings>`, ``SceneEntityControlService`` displays a UI start button once a path is found to call ``StartPath()``.
+
 ScriptableObject Assets
 -----------------------
 
@@ -240,6 +256,22 @@ Maps prefab ``GameObject`` names (``string``) to UI preview sprites (``Sprite``)
 
 **How To Create:** In the Project window, right-click and select ``Create -> Spirit604/RuntimeDemo/TileGridViewIconData``.
 
+.. _runtimeSelectorSettings:
+
+Selector Settings
+~~~~~~~~~~~~~~~~~
+
+Configures entity selection and custom path behavior for ``PathSelectorBase`` and ``SceneEntityControlService``:
+
+* ``Idle On Select`` — pauses the entity while it is selected.
+* ``Show Path Preview`` — displays the route preview line via ``EntityPathDrawerBase``.
+* ``Continue Random On Unselect`` — resumes normal random traffic/pedestrian navigation after unselecting if no active path is assigned.
+* ``Auto Start On Found`` — immediately starts moving along the found path (if disabled, waits for a manual ``StartPath()`` call).
+* ``Entity Selection Radius`` — click selection radius around entities (default ``2f``).
+* ``Path Complete Action`` — behavior upon reaching the destination (``WaitForNew``, ``ContinueRandom``, or ``Custom``).
+
+**How To Create:** In the Project window, right-click and select ``Create -> Spirit604/RuntimeDemo/Selector Settings``.
+
 .. _runtimetileroad-demo-structure:
 
 Structure
@@ -255,31 +287,33 @@ Architecture
    |                                                                       |
    |  [TileGameUIBase] --------+                                           |
    |                           v                                           |
-   |  [TileGameInputBase] --> [TileGameManager] --> [PathSelectorBase]     |
-   +-------------------------------|---------------------------------------+
-                                   |
-                                   v
-   +-----------------------------------------------------------------------+
-   |  PLACEMENT LAYER (Grid & Auto-Recalc) - Optional / Replaceable        |
-   |                                                                       |
-   |  [RuntimeRoadTilePlacer]                                              |
-   |     |-- TileGameSettings (SO)  : collision, auto-recalc, previews     |
-   |     |-- TileFactoryBase        : tile presets, pages & variants       |
-   |     |-- TileGridBase           : cell -> segment map                  |
-   |     |-- GridBoundsBase         : available map limits                 |
-   |     |-- GridSceneViewBase      : grid visuals on scene                |
-   |     +-- PreviewServiceBase     : placement & neighbor previews        |
-   +-------------------------------|---------------------------------------+
-                                   | PlaceSegment() / RemoveSegment()
-                                   v
-   +-----------------------------------------------------------------------+
-   |  CORE RUNTIME ROAD - Required                                         |
-   |                                                                       |
-   |  [RuntimeRoadTile / RuntimeSegment]                                   |
+   |  [TileGameInputBase] --> [TileGameManager]                            |
+   +-------------------------------|---------------------------|-----------+
+                                   |                           |
+                    TileMode       v             PathModes     v
+   +-------------------------------------------+  +------------------------+
+   | PLACEMENT LAYER - Optional / Replaceable  |  | NAVIGATION (Optional)  |
+   |                                           |  |                        |
+   | [RuntimeRoadTilePlacer]                   |  | [PathSelectorBase]     |
+   |  |-- TileGameSettings (SO)                |  |  |-- SelectorSettings  |
+   |  |-- TileFactoryBase (pages & variants)   |  |  |-- EntityPathDrawer  |
+   |  |-- TileGridBase    (cell -> segment)    |  |  |-- BoundingRenderer  |
+   |  |-- GridBoundsBase  (map limits)         |  |  +-- CustomPathService |
+   |  |-- GridSceneViewBase                    |  +------------|-----------+
+   |  +-- PreviewServiceBase                   |               |
+   +-------------------|-----------------------+               |
+                       | PlaceSegment() / RemoveSegment()      | Recalc
+                       v                                       | Targets
+   +-----------------------------------------------------------|-----------+
+   |  CORE RUNTIME ROAD - Required                             |           |
+   |                                                           |           |
+   |  [RuntimeRoadTile / RuntimeSegment]                       |           |
+   |     | AddSegment() / RemoveSegment()                      |           |
+   |     v                                                     |           |
+   |  [RuntimeRoadManager] <-----------------------------------+           |
    |     |                                                                 |
-   |     | AddSegment() / RemoveSegment()                                  |
    |     v                                                                 |
-   |  [RuntimeRoadManager] ---> [DOTS Road Graph (Traffic & Pedestrians)]  |
+   |  [DOTS Road Graph (Traffic & Pedestrians)]                            |
    +-----------------------------------------------------------------------+
 
 Scene Hierarchy
@@ -295,7 +329,6 @@ Scene Hierarchy
 #. **MapBounds** — ``CameraMapBounds`` limiting the movement of ``CameraFollowObject``, used by ``CameraMover`` / ``CameraMobileMover`` **[optional]**.
 #. **Input** — user input handler for the tile demo (``TileGameInput`` for desktop, ``TileGameMobileInput`` for mobile), used by ``TileGameManager`` **[optional, can be replaced by an implementation of ``TileGameInputBase``]**.
 #. **TileGameManager** — main sample manager that orchestrates UI, input, game modes (``TileMode``, ``TrafficPathMode``, ``PedestrianPathMode``), and placement logic. Supports pre-placed ``Initial Scene Tiles`` (use the **FindInitialObjects** button in the inspector to auto-collect them) and optional prefab validation on startup (``Validate Factory At Start``) **[required, only if you are using RuntimeTileRoad demo scripts]**.
-#. **SceneEntityControlService** — connects the UI start button with ``PathSelectorBase`` and ``EntityCustomPathServiceBase`` when using ``TrafficPathMode`` or ``PedestrianPathMode`` **[optional]**.
 #. **RuntimeRoadTilePlacer** — manager responsible for grid snapping, placement, removal, previews, and neighbor recalculation (configured via ``TileGameSettings``) **[required, only if you are using RuntimeTileRoad demo scripts]**.
 
    * **TileGrid** — map of tiles currently placed in the scene **[optional, can be replaced by an implementation of ``TileGridBase``]**.
@@ -307,3 +340,7 @@ Scene Hierarchy
 #. **TileFactory** — factory storing ``Tile Presets`` (pages and variants), used by ``TileGameManager`` and ``RuntimeRoadTilePlacer`` **[optional, can be replaced by an implementation of ``TileFactoryBase``]**.
 #. **Tiles** — parent transform for spawned tiles, used by ``RuntimeRoadTilePlacer`` **[optional]**.
 #. **Plane** — visual ground plane of the scene (cursor raycasting uses a mathematical horizontal plane at ``Y = 0``) **[optional]**.
+
+.. note::
+
+   Optional navigation components (``TrafficPathSelector``, ``PedestrianPathSelector``, ``EntityCustomPathServiceBase``, ``EntityPathLineDrawer``, ``BoundingRendererService``, and ``SceneEntityControlService``) are only needed if you use ``TrafficPathMode`` or ``PedestrianPathMode``.

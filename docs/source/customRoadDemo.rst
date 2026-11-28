@@ -31,6 +31,57 @@ When constructing road segments, you have two approaches depending on your pipel
 * **Manual Graph Construction (Covered in this guide)**: You manually instantiate ``TrafficNodeData``, compute waypoint lists, and register individual ``PathData`` instances. This gives you full, low-level control over exact lane paths, custom curves, and complex track priorities.
 * **Automated Generation Utility**: If you do not have pre-calculated path waypoints or custom node setups, you can use ``RuntimeGenerationUtils`` (covered in detail in the :ref:`Custom Runtime Segment Generation <customRuntimeSegment>` guide). Helper methods such as ``GenerateStraightSegment()`` and ``GenerateAutoCrossroad()`` automatically calculate lane offsets, Bezier turn curves, crosswalks, and pedestrian networks from high-level parameters.
 
+Architecture Overview
+---------------------
+
+.. code-block:: text
+
+   +-----------------------------------------------------------------------+
+   |  1. DATA SOURCE & TOPOLOGY GENERATION (Your Code / Utilities)         |
+   |                                                                       |
+   |  [Custom Data / Splines / Grid]       [RuntimeGenerationPool]         |
+   |       |                    |          (Optional zero-alloc pool)      |
+   |       | Manual             | Auto                 |                   |
+   |       v                    v                      v                   |
+   |  Direct API     [RuntimeGenerationUtils] <--------+                   |
+   |                 (Straight, AutoCrossroad, Cut, UTurn)                 |
+   +-------------------------------|---------------------------------------+
+                                   | populates
+                                   v
+   +-----------------------------------------------------------------------+
+   |  2. PURE C# DATA MODEL (No MonoBehaviours)                            |
+   |                                                                       |
+   |  [RuntimeSegmentCustom]                                               |
+   |     |-- Nodes            : List<TrafficNodeData> (boundary sides)     |
+   |     |-- AllPaths         : List<PathData> (flat lane waypoints)       |
+   |     |-- PedestrianNodes  : List<PedestrianNodeData> (sidewalks/xwalk) |
+   |     +-- LightStateContainer (SharedLightStateContainer)               |
+   |                                                                       |
+   |  [Standalone PedestrianNodeData] (Optional: houses / custom routes)   |
+   +-------------------------------|---------------------------------------+
+                                   | AddSegments* / RemoveSegments
+                                   | CreateCustomRuntimeNode*
+                                   v
+   +-----------------------------------------------------------------------+
+   |  3. RUNTIME MANAGER [RuntimeRoadManagerCustom]                        |
+   |                                                                       |
+   |  [Worker Thread: ProcessSegmentsTask]                                 |
+   |     - Auto-stitch boundary nodes (Spatial Hash, MergeNeighbour)       |
+   |     - Convert paths & compute intersections (zero-GC buffer)          |
+   |                               |                                       |
+   |                               v                                       |
+   |  [Main Thread: AddSegmentsInternal]                                   |
+   |     - Batch-create ECS entities (Lights, Traffic & Pedestrian Nodes)  |
+   |     - Link paths, crosswalks & SpatialHashGrid (runtimePedNodes)      |
+   +-------------------------------|---------------------------------------+
+                                   |
+                                   v
+   +-----------------------------------------------------------------------+
+   |  4. DOTS / ECS SIMULATION WORLD                                       |
+   |                                                                       |
+   |  [PathGraphSystem]  [PathHashMap]  [Traffic / Pedestrian / Lights]    |
+   +-----------------------------------------------------------------------+
+
 How to Use: Step-by-Step Graph Initialization
 ---------------------------------------------
 
@@ -320,7 +371,7 @@ Core Runtime Structures
      * - ``AddTrafficLights``
        - ``void ()``
        - Analyzes registered node configurations and positions to automatically calculate and assign synchronized traffic light signaling phase indexes.
-	   
+
   **Properties & Fields:**
 
   .. list-table::
@@ -407,8 +458,8 @@ Core Runtime Structures
        - ``bool``
        - Toggles the auto-generation of pedestrian crosswalk markings across lanes (Default: true).
      * - ``CrosswalkOffset``
-       - ``float``
-       - Linear positioning displacement adjustment for the crosswalk link.
+       - ``Vector3``
+       - Positioning displacement adjustment for the crosswalk link.
      * - ``LightIndex``
        - ``int``
        - Identifies the traffic light group/phase assigned to this specific boundary node (Default: -1).
@@ -490,7 +541,7 @@ Core Runtime Structures
        - ``int``
        - Crossing intersection priority ranking configuration (Higher values gain right-of-way).
      * - ``TrafficGroup``
-       - ``int``
+       - ``TrafficGroupType``
        - Mask filter group determining types of vehicles permitted to traverse this path lane.
 
 ``PedestrianNodeData``
@@ -591,12 +642,12 @@ Manager Interaction Methods
      * - ``AddSegments``
        - ``void (List<RuntimeSegmentCustom> segments)``
        - Starts a background asynchronous initialization routine for the submitted list. Highly recommended for vast chunks or heavily threaded procedural environments to prevent frame rate drops.
-     * - ``AddSegmentsAsync``
+     * - ``AddSegmentsBatched``
        - ``void (List<RuntimeSegmentCustom> segments, Action<List<RuntimeSegmentCustom>> onResult = null, int addSegmentPerIteration = 20)``
-       - Spawns a Coroutine task that incrementally initializes a fixed batch of segments (``addSegmentPerIteration``) per frame, triggering an optional callback complete loop (``onResult``) when done.
-     * - ``AddSegmentsAsyncTask``
-       - ``Task (List<RuntimeSegmentCustom> segments)``
-       - A fully async/await compatible asynchronous wrapper task that completes when all requested segments have successfully processed and loaded into the active world state.
+       - Spawns a Coroutine task that incrementally initializes a fixed batch of segments (``addSegmentPerIteration``) per frame, triggering an optional callback (``onResult``) when done.
+     * - ``AddSegmentsBatchedAsync``
+       - ``Task (List<RuntimeSegmentCustom> segments, Action<List<RuntimeSegmentCustom>> onResult = null, int addSegmentPerIteration = 20)``
+       - A fully async/await compatible batched wrapper task that completes when all requested segments have been incrementally processed and loaded into the active world state.
      * - ``CreateCustomRuntimeNodes``
        - ``void (List<PedestrianNodeData> pedestrianNodes)``
        - Low-level initialization loop that processes a collection of pedestrian nodes, pre-calculating boundaries, checking crosswalk links, and registering them within the simulation grid. **Note:** Requires the ``runtimePedestrianNodes`` feature flag to be enabled in the manager's Inspector.

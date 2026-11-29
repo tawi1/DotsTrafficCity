@@ -78,7 +78,7 @@ How To Use
 ----------
 
 * Import the **Floating Origin** sample via the **Package Initialization** window before proceeding.
-* This instruction is for the demo scene and demonstration purposes only. To integrate with your own character and camera, replace ``SampleFloatingPlayerService`` and ``SampleCameraHandlerService`` with custom implementations of ``FloatingPlayerServiceBase`` and ``FloatingServiceBase``.
+* These steps apply to the demo scene only. To integrate with your own character and camera, replace ``SampleFloatingPlayerService`` and ``SampleCameraHandlerService`` with custom implementations of ``FloatingPlayerServiceBase`` and ``FloatingServiceBase``.
 * Open the ``Demo mono`` scene.
 * Disable road streaming in the :ref:`Road Streaming Config <roadStreamingConfig>`.
 * Disable **Traffic Public Support** in the :ref:`General Settings <generalSettingsConfig>`.
@@ -88,21 +88,22 @@ How To Use
 
      ``SampleCameraHandlerService`` requires the ``CINEMACHINE_V3`` scripting define symbol to shift the Cinemachine v3 camera and update ``CameraData`` for camera culling.
 
-	.. image:: /images/road/floatingOrigin/floatingOrigin1.png
-	.. image:: /images/road/floatingOrigin/floatingOrigin2.png
+  .. image:: /images/road/floatingOrigin/floatingOrigin1.png
+
+  .. image:: /images/road/floatingOrigin/floatingOrigin2.png
 
 * Drag and drop the ``FloatingOriginManager`` sample prefab into the scene.
 
-	.. image:: /images/road/floatingOrigin/floatingOrigin3.png
+  .. image:: /images/road/floatingOrigin/floatingOrigin3.png
 
 * Set **Threshold** to ``10`` for testing purposes (in production scenarios, set this value between ``200`` and ``1000``).
-* In the Inspector, press the **Reset** button (or right-click the component header and select **Reset**) to auto-bind references and child services.
+* In the Inspector, open the ``FloatingOriginManager`` component context menu and select **Reset** to auto-bind references and child services.
 
-	.. image:: /images/road/floatingOrigin/floatingOrigin4.png
+  .. image:: /images/road/floatingOrigin/floatingOrigin4.png
 
 * Open the child object named ``Chunk``, which contains ``FloatingOriginChunkService``, and assign the scene parent transforms that need to be shifted with the world.
 
-	.. image:: /images/road/floatingOrigin/floatingOrigin5.png
+  .. image:: /images/road/floatingOrigin/floatingOrigin5.png
 
 * Launch the scene.
 
@@ -173,11 +174,16 @@ Built-in Services
 Creating Custom Services
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-To support your own player controller, camera rig, or scene systems (such as particle systems or trails), inherit from ``FloatingServiceBase`` (or ``FloatingPlayerServiceBase`` for the player) and add the component to ``FloatingOriginManager.Services``:
+To support your own player controller, camera rig, or scene systems (such as particle systems or trails), inherit from ``FloatingServiceBase`` (or ``FloatingPlayerServiceBase`` for the player) and add the component to ``FloatingOriginManager.Services``.
+
+.. note::
+
+   A custom ``FloatingPlayerServiceBase`` must be assigned to the ``Floating Player Service Base`` field **and** included in the ``Services`` list (automatically handled if it is a child of ``FloatingOriginManager`` when running **Reset**), so the manager both tracks and shifts the player object.
 
 .. code-block:: csharp
 
    using Spirit604.DotsCity.FloatingOrigin;
+   using System.Collections;
    using UnityEngine;
 
    public class CustomFloatingPlayerService : FloatingPlayerServiceBase
@@ -186,9 +192,11 @@ To support your own player controller, camera rig, or scene systems (such as par
 
        public override GameObject Player => playerObject;
 
-       private void Start()
+       private IEnumerator Start()
        {
-           // Notify FloatingOriginManager once the player is ready
+           // Wait one frame so FloatingOriginManager.Start() subscribes to OnPlayerSpawned
+           // (or call RaiseSpawnEvent from your own player spawn callback)
+           yield return null;
            RaiseSpawnEvent(playerObject);
        }
 

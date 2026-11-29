@@ -84,7 +84,7 @@ How To Use
 * Disable **Traffic Public Support** in the :ref:`General Settings <generalSettingsConfig>`.
 * Configure the Cinemachine camera according to the settings shown below (set **Rotation Control** to **Hard Look At**, and in the **Cinemachine Follow** component, set **Binding Mode** to **World Space**).
 
-	.. note::
+  .. note::
 
      ``SampleCameraHandlerService`` requires the **Cinemachine v3+** package to shift the camera and update ``CameraData`` for camera culling (the ``CINEMACHINE_V3`` define is enabled automatically when the package is installed).
 	 

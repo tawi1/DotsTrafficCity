@@ -15,7 +15,7 @@ Config of the :ref:`cull point <cullPointInfo>`.
 	
 | **Has cull** : Enable or disable the culling system.
 | **Ignore Y** : If enabled, the Y-axis distance will be ignored during culling calculations.
-| **Cull Method** : Method used to calculate culling:
+**Cull Method** : Method used to calculate culling:
 	* **Calculate Distance** : Culling based strictly on distance.
 	* **Camera View** : Culling based on distance to camera & view port.
 	* **Custom** : User's custom culling solution.

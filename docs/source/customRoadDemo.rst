@@ -60,8 +60,8 @@ Architecture Overview
    |  [Standalone PedestrianNodeData] (Optional: houses / custom routes)   |
    +-------------------------------|---------------------------------------+
                                    | AddSegments* / RemoveSegments
-                                   | CreateCustomRuntimeNode*
-                                   | RemoveCustomRuntimeNode*
+                                   | CreateCustomRuntimeNode (Pedestrian)*
+                                   | RemoveCustomRuntimeNode (Pedestrian)*
                                    v
    +-----------------------------------------------------------------------+
    |  3. RUNTIME MANAGER [RuntimeRoadManagerCustom]                        |

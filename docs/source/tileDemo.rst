@@ -80,6 +80,8 @@ Core Setup (Required)
 
       You can also rebake all prefabs in a preset at once using the **Bake All Prefabs** button in :ref:`Tile Preset <runtimeTilePreset>`, or call ``runtimeSegment.BakePrefab()`` from custom Editor scripts. ``RuntimeSegment.Validate()`` checks for missing or unbaked references and logs warnings to the Console.
 
+#. *(Optional)* Once the tile prefab is finalized and baked, you can duplicate it and remove the ``RoadSegmentCreator`` component from the copy to strip out unnecessary editor-only parameters and keep the runtime prefab lightweight. Keep the original prefab as an editable source in case you need to modify the road layout later.
+
 Demo Placer Setup (Optional)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

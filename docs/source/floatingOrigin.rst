@@ -84,10 +84,10 @@ How To Use
 * Disable **Traffic Public Support** in the :ref:`General Settings <generalSettingsConfig>`.
 * Configure the Cinemachine camera according to the settings shown below (set **Rotation Control** to **Hard Look At**, and in the **Cinemachine Follow** component, set **Binding Mode** to **World Space**).
 
-  .. note::
+.. note::
 
-     ``SampleCameraHandlerService`` requires the ``CINEMACHINE_V3`` scripting define symbol to shift the Cinemachine v3 camera and update ``CameraData`` for camera culling.
-
+     ``SampleCameraHandlerService`` requires the **Cinemachine v3+** package to shift the camera and update ``CameraData`` for camera culling (the ``CINEMACHINE_V3`` define is enabled automatically when the package is installed).
+	 
   .. image:: /images/road/floatingOrigin/floatingOrigin1.png
 
   .. image:: /images/road/floatingOrigin/floatingOrigin2.png
@@ -169,7 +169,7 @@ Built-in Services
    * - ``SampleFloatingPlayerService``
      - Sample ``FloatingPlayerServiceBase`` using ``PlayerActorTracker``; temporarily disables ``CharacterController`` during ``ApplyShift()`` so Unity does not override the new position.
    * - ``SampleCameraHandlerService``
-     - Sample camera service (``CINEMACHINE_V3``); shifts ``CinemachineCamera`` via ``ForceCameraPosition()`` and updates the ``CameraData`` ECS singleton when camera culling is active.
+     - Sample camera service for Cinemachine v3+ (enabled automatically via ``CINEMACHINE_V3`` when the package is installed); shifts ``CinemachineCamera`` via ``ForceCameraPosition()`` and updates the ``CameraData`` ECS singleton when camera culling is active.
 
 Creating Custom Services
 ~~~~~~~~~~~~~~~~~~~~~~~~

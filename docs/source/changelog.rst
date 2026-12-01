@@ -9,6 +9,7 @@ Change Log
 Fixed
 ~~~~~
 
+* Fixed editor-only SubSceneConfigSyncElement buffers leaking into player builds.
 * Added SoundListenerOffset to SoundLevelConfig for the custom audio listener that follows the player, preventing abrupt left/right stereo switching when close to a sound source.
 * Fixed deprecation warnings.
 

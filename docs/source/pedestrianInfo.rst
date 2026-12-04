@@ -227,6 +227,8 @@ How To Create
 * Create entities as :ref:`Hybrid and GPU <hybridAndGpu>` pedestrians.
 * Hybrid skin is enabled if the entity disables the `PreventHybridSkinTag` tag. To switch back to `GPU`, enable the `PreventHybridSkinTag` tag again.
 
+.. _hybridShapeGpu:
+
 Hybrid Shape GPU
 ~~~~~~~~~~~~~~~~
 
@@ -1191,7 +1193,7 @@ Rig Type
 * :ref:`Pure GPU <pedestrianGPU>` : pure entity with GPU animations.
 * :ref:`Hybrid and GPU <hybridAndGpu>` : mode that allows you to mix Hybrid animator models for near view and GPU animation for far view at the same time.
 * **Hybrid On Request And GPU** : Hybrid skin will load if the `PreventHybridSkinTag` tag is manually disabled by the user for the specific entity; otherwise, it will be animated by GPU.
-* **Hybrid Shape GPU** : hybrid entity animated on GPU in `DOTS` & has a hybrid MonoBehaviour collider to interact with pedestrians in a familiar way.
+* :ref:`Hybrid Shape GPU <hybridShapeGpu>` : hybrid entity animated on GPU in `DOTS` & has a hybrid MonoBehaviour collider to interact with pedestrians in a familiar way.
 * :ref:`Rukhanka <rukhankaSkin>` : pure entities animated with the Rukhanka Animation System in `DOTS`.
 * :ref:`Rukhanka Hybrid <rukhankaHybridSkin>` : hybrid entities animated with the Rukhanka Animation System with a hybrid MonoBehaviour collider & Rigidbody to control or interact with pedestrians in a familiar way.
 * :ref:`Animatron <animatronSkin>` : pure entities animated with the Animatron system in `DOTS`.

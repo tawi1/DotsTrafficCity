@@ -14,7 +14,7 @@ For standard `UnityEngine.Physics` raycasts, triggers, and projectile colliders:
 * Choose a hybrid :ref:`Rig Type <rigType>` that provides a MonoBehaviour collider and `Rigidbody`:
 
   * :ref:`Hybrid Legacy <pedestrianHybridLegacy>`
-  * **Hybrid Shape GPU**
+  * :ref:`Hybrid Shape GPU <hybridShapeGpu>`
   * :ref:`Rukhanka Hybrid <rukhankaHybridSkin>`
   * :ref:`Animatron Hybrid <animatronHybridSkin>`
 

@@ -24,7 +24,7 @@ Alternatively, pedestrians can snap to surfaces using physics. In :ref:`Pedestri
 
 **Standard Unity Physics (MonoBehaviour):**
 
-* Select a hybrid :ref:`Rig Type <rigType>` that includes a MonoBehaviour `Collider` and `Rigidbody` (e.g., :ref:`Hybrid Legacy <pedestrianHybridLegacy>`, **Hybrid Shape GPU**, :ref:`Rukhanka Hybrid <rukhankaHybridSkin>`, or :ref:`Animatron Hybrid <animatronHybridSkin>`).
+* Select a hybrid :ref:`Rig Type <rigType>` that includes a MonoBehaviour `Collider` and `Rigidbody` (e.g., :ref:`Hybrid Legacy <pedestrianHybridLegacy>`, :ref:`Hybrid Shape GPU <hybridShapeGpu>`, :ref:`Rukhanka Hybrid <rukhankaHybridSkin>`, or :ref:`Animatron Hybrid <animatronHybridSkin>`).
 * Make sure the hybrid prefab has both a `Collider` and a `Rigidbody` component configured as follows:
 
   * **Is Kinematic** is disabled.

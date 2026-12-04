@@ -1119,6 +1119,10 @@ Entities can be retrieved if the NPC has a collider:
 
 .. include:: temporaryRagdoll.rst
 
+.. include:: physicsInteraction.rst
+
+.. include:: surfaceSnapping.rst
+
 Common Info
 -----------
 

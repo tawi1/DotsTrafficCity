@@ -12,7 +12,10 @@ The ``RoadSceneUtils`` static class (namespace ``Spirit604.CityEditor.Utils``) p
    Methods without an explicit ``prefab`` parameter load the default ``RoadSegmentCreator`` prefab via ``AssetDatabase`` and are **Editor-only**. If you need to supply an explicit prefab, use the corresponding ``*WithPrefab`` overloads.
 
 .. note::
-   Spline-based overloads and ``CreateMultiSegment`` require the **Unity Splines** package (``UNITY_SPLINE``).
+   Spline-based overloads and ``CreateMultiSegment`` require the **Unity Splines** package.
+   
+.. tip::
+   All Unity Spline generation workflows (straight roads, spline intersections, and multi-spline networks) can also be created directly from the **Unity Inspector** without writing code: select a ``RoadSegmentCreator``, set **Additional Settings** to **Unity Spline**, choose the required **Spline Type** (``Straight``, ``Intersection``, or ``Multi Spline Container``), assign your spline(s), and click **Create**.
    
 .. _editorRoadGen_settings:
 
@@ -100,6 +103,9 @@ Sample a ``SplineContainer`` (full spline, knot index range, or normalized ``[st
        settings,
        resolution: 2f,
        segmentName: "SplineRoad");
+	   
+.. tip::
+   You can also create this directly in the Inspector via ``RoadSegmentCreator`` (**Additional Settings → Unity Spline → Spline Type: Straight**).
 
 From Custom Lane Paths (Third-Party Integrations)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -214,6 +220,9 @@ When straight segments or splines already exist in the scene, ``RoadSceneUtils``
    RoadSegmentCreator crossroadC = RoadSceneUtils.CreateIntersection(
        new List<SplineContainer> { splineA, splineB, splineC },
        segmentSettings: settings);
+	   
+.. tip::
+   Spline intersections can also be created directly in the Inspector via ``RoadSegmentCreator`` (**Additional Settings → Unity Spline → Spline Type: Intersection**).
 
 .. _editorRoadGen_multiSegment:
 
@@ -262,6 +271,9 @@ From a Multi-Spline Container
        parent: roadParent.transform,
        splineOverrideSettings: overrides);
 
+.. tip::
+   Multi-spline networks can also be generated directly in the Inspector via ``RoadSegmentCreator`` (**Additional Settings → Unity Spline → Spline Type: Multi Spline Container**), where all resolution, corner fillet, overlap, and intersection detection settings are exposed.
+   
 From Raw Path Data
 ~~~~~~~~~~~~~~~~~~
 

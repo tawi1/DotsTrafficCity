@@ -3,14 +3,15 @@
 Physics Interaction
 -------------------
 
-If pedestrians need to physically interact with external objects (such as bullets, projectiles, raycasts, triggers, or explosions), choose the approach that matches your project's physics pipeline:
+If pedestrians need to physically interact with external objects (such as bullets, projectiles, raycasts, triggers, or explosions), set :ref:`Entity Type <pedestrianEntityType>` to **Physics** in :ref:`Pedestrian Settings <pedestrianSettingsConfig>`, then choose the approach that matches your project's physics pipeline:
 
 Standard Unity Physics (MonoBehaviour)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 For standard `UnityEngine.Physics` raycasts, triggers, and projectile colliders:
 
-* In :ref:`Pedestrian Settings <pedestrianSettingsConfig>`, choose a hybrid :ref:`Rig Type <rigType>` that provides a MonoBehaviour collider and `Rigidbody`:
+* In :ref:`Pedestrian Settings <pedestrianSettingsConfig>`, set :ref:`Entity Type <pedestrianEntityType>` to **Physics**.
+* Choose a hybrid :ref:`Rig Type <rigType>` that provides a MonoBehaviour collider and `Rigidbody`:
 
   * :ref:`Hybrid Legacy <pedestrianHybridLegacy>`
   * **Hybrid Shape GPU**

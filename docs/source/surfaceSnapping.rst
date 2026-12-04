@@ -20,12 +20,16 @@ Use a NavMesh-based avoidance mode to align pedestrians directly with the baked 
 Physics-Based Snapping
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Alternatively, pedestrians can snap to surfaces using physical colliders and a Rigidbody:
+Alternatively, pedestrians can snap to surfaces using physics. In :ref:`Pedestrian Settings <pedestrianSettingsConfig>`, set :ref:`Entity Type <pedestrianEntityType>` to **Physics**, then configure according to your physics pipeline:
 
-* In :ref:`Pedestrian Settings <pedestrianSettingsConfig>`, select a :ref:`Rig Type <rigType>` that includes a physical collider and `Rigidbody` (e.g., :ref:`Hybrid Legacy <pedestrianHybridLegacy>`, **Hybrid Shape GPU**, :ref:`Rukhanka Hybrid <rukhankaHybridSkin>`, or :ref:`Animatron Hybrid <animatronHybridSkin>`).
+**Standard Unity Physics (MonoBehaviour):**
+
+* Select a hybrid :ref:`Rig Type <rigType>` that includes a MonoBehaviour `Collider` and `Rigidbody` (e.g., :ref:`Hybrid Legacy <pedestrianHybridLegacy>`, **Hybrid Shape GPU**, :ref:`Rukhanka Hybrid <rukhankaHybridSkin>`, or :ref:`Animatron Hybrid <animatronHybridSkin>`).
 * Make sure the hybrid prefab has both a `Collider` and a `Rigidbody` component configured as follows:
 
   * **Is Kinematic** is disabled.
   * **Freeze Rotation** on the **X** and **Z** axes is enabled under **Constraints** so the pedestrian does not tip over sideways.
 
-* Set :ref:`Entity Type <pedestrianEntityType>` to **Physics** in :ref:`Pedestrian Settings <pedestrianSettingsConfig>` (adds `PhysicsShape` / `PhysicsBody` components for `Unity.Physics`) and configure :ref:`Collision Type <pedestrianCollisionType>` accordingly.
+**Unity.Physics (DOTS):**
+
+* Ensure :ref:`Entity Type <pedestrianEntityType>` is set to **Physics** (adds `PhysicsShape` / `PhysicsBody` components for `Unity.Physics`) and set :ref:`Collision Type <pedestrianCollisionType>` to **Physics**.

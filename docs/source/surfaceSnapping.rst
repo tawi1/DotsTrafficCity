@@ -27,6 +27,7 @@ Alternatively, pedestrians can snap to surfaces using physics. In :ref:`Pedestri
 * Select a hybrid :ref:`Rig Type <rigType>` that includes a MonoBehaviour `Collider` and `Rigidbody` (e.g., :ref:`Hybrid Legacy <pedestrianHybridLegacy>`, :ref:`Hybrid Shape GPU <hybridShapeGpu>`, :ref:`Rukhanka Hybrid <rukhankaHybridSkin>`, or :ref:`Animatron Hybrid <animatronHybridSkin>`).
 * Make sure the hybrid prefab has both a `Collider` and a `Rigidbody` component configured as follows:
 
+  * **Use Gravity** is enabled.
   * **Is Kinematic** is disabled.
   * **Freeze Rotation** on the **X** and **Z** axes is enabled under **Constraints** so the pedestrian does not tip over sideways.
 

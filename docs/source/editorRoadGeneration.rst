@@ -165,7 +165,7 @@ From Node Definitions (Auto or Custom Paths)
 Use ``CreateIntersection`` with a list of ``NodeSettings`` to generate any junction layout (T-junction, 4-way, Y-junction, etc.).
 
 .. important::
-   Each ``NodeSettings.Rotation`` must point **outward, away from the intersection center** (its ``forward`` axis faces away from the junction, while outgoing lane paths enter the intersection along ``-forward``). If your source node rotations face inward instead, set ``BaseSettings.InverseNodeRotation = true`` to automatically flip them by 180 degrees.
+   Each ``NodeSettings.Rotation`` must point **outward, away from the intersection center** (its ``forward`` axis faces away from the junction, while outgoing lane paths enter the intersection along ``-forward``).
 
 * Leave ``NodeSettings.Paths`` as ``null`` to auto-generate turning paths and traffic light groups.
 * Populate ``NodeSettings.Paths`` with ``PathData`` entries to import exact lane connections from an external generator (set ``StartLaneIndex``, ``ConnectedLaneIndex``, or ``ConnectedNodeIndex`` to ``-1`` to auto-detect them from endpoint positions).

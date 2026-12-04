@@ -19,6 +19,7 @@ Road
 		/trafficLight.rst
 		/pedestrianNode.rst
 		/trafficArea.rst
-		/trafficPublicRoute.rst	
-		/runtimeRoad.rst	
-		/roadConfigs.rst	
+		/trafficPublicRoute.rst
+		/runtimeRoad.rst
+		/editorRoadGeneration.rst
+		/roadConfigs.rst

@@ -17,4 +17,5 @@ Road
 		/pathCreator.rst
 		/path.rst
 		/trafficLight.rst
-		/roadConfigs.rst	
+		/editorRoadGeneration.rst
+		/roadConfigs.rst

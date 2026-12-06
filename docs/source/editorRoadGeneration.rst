@@ -13,10 +13,10 @@ The ``RoadSceneUtils`` static class (namespace ``Spirit604.CityEditor.Utils``) p
 
 .. note::
    Spline-based overloads and ``CreateMultiSegment`` require the **Unity Splines** package.
-   
+
 .. tip::
    All Unity Spline generation workflows (straight roads, spline intersections, and multi-spline networks) can also be created directly from the **Unity Inspector** without writing code: select a ``RoadSegmentCreator``, set **Additional Settings** to **Unity Spline**, choose the required **Spline Type** (``Straight``, ``Intersection``, or ``Multi Spline Container``), assign your spline(s), and click **Create**.
-   
+
 .. _editorRoadGen_settings:
 
 Core Data & Settings Classes
@@ -77,8 +77,7 @@ Use ``CreateStraightSegment`` with a world-space centerline polyline. Waypoint s
 
    RoadSegmentCreator road = RoadSceneUtils.CreateStraightSegment(
        points,
-       settings,
-       segmentName: "MainStreet");
+       settings);
 
 From a Unity Spline
 ~~~~~~~~~~~~~~~~~~~
@@ -101,9 +100,8 @@ Sample a ``SplineContainer`` (full spline, knot index range, or normalized ``[st
    RoadSegmentCreator road = RoadSceneUtils.CreateStraightSegment(
        splineContainer,
        settings,
-       resolution: 2f,
-       segmentName: "SplineRoad");
-	   
+       resolution: 2f);
+
 .. tip::
    You can also create this directly in the Inspector via ``RoadSegmentCreator`` (**Additional Settings → Unity Spline → Spline Type: Straight**).
 
@@ -148,8 +146,7 @@ When importing roads from an external road tool that already provides per-lane w
 
    RoadSegmentCreator road = RoadSceneUtils.CreateStraightSegment(
        nodeList,
-       settings,
-       segmentName: "ImportedRoad");
+       settings);
 
 .. note::
    If all lane paths have matching waypoint counts, ``RoadSceneUtils`` derives the centerline and creates a ``CustomStraightRoad``. If waypoint counts differ between lanes (e.g., asymmetric curves or lane merges), it automatically falls back to a 2-node ``CustomSegment`` using your exact ``PathData``.
@@ -193,8 +190,7 @@ Use ``CreateIntersection`` with a list of ``NodeSettings`` to generate any junct
 
    RoadSegmentCreator intersection = RoadSceneUtils.CreateIntersection(
        nodes,
-       segmentSettings,
-       segmentName: "T_Intersection");
+       segmentSettings);
 
 Connecting Existing Scene Segments, Nodes, or Splines
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -220,7 +216,7 @@ When straight segments or splines already exist in the scene, ``RoadSceneUtils``
    RoadSegmentCreator crossroadC = RoadSceneUtils.CreateIntersection(
        new List<SplineContainer> { splineA, splineB, splineC },
        segmentSettings: settings);
-	   
+
 .. tip::
    Spline intersections can also be created directly in the Inspector via ``RoadSegmentCreator`` (**Additional Settings → Unity Spline → Spline Type: Intersection**).
 
@@ -273,7 +269,7 @@ From a Multi-Spline Container
 
 .. tip::
    Multi-spline networks can also be generated directly in the Inspector via ``RoadSegmentCreator`` (**Additional Settings → Unity Spline → Spline Type: Multi Spline Container**), where all resolution, corner fillet, overlap, and intersection detection settings are exposed.
-   
+
 From Raw Path Data
 ~~~~~~~~~~~~~~~~~~
 

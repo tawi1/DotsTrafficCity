@@ -29,11 +29,11 @@ Core Data & Settings Classes
    * - Class
      - Purpose & Key Fields
    * - ``BaseSettings``
-     - Shared lane and crosswalk settings: ``LaneCount``, ``CustomLaneCount`` (forward/backward), ``LaneWidth``, ``DividerWidth``, ``IsOneWay``, ``IsEndOfOneWay``, ``Offset``, ``AddPedestrianNodes``, ``AddCrosswalk``, ``CrosswalkOffset``, ``CrosswalkShapeType``, ``CrosswalkWidth``, ``CrosswalkHeight``.
+     - Shared lane: ``LaneCount``, ``CustomLaneCount`` (forward/backward), ``LaneWidth``, ``DividerWidth``, ``IsOneWay``, ``IsEndOfOneWay``, ``Offset``.
    * - ``StraightSegmentSettings``
-     - Extends ``BaseSettings``. Adds ``StartOffset`` / ``EndOffset``, ``AutoStripWaypoints`` (``StripAngle``, ``StripDistance``), ``FilletCorners``, ``MinCornerRadius``, ``GenerateInnerTrafficSpawnNodes``, ``AddPedestrianAlongLine``, ``PedestrianNodeSpacing``, ``PedestrianRouteWidth``, ``SpeedLimit`` (km/h).
+     - Extends ``BaseSettings``. Adds ``StartOffset`` / ``EndOffset``, ``AutoStripWaypoints`` (``StripAngle``, ``StripDistance``), ``FilletCorners``, ``MinCornerRadius``, ``GenerateInnerTrafficSpawnNodes``, ``SpeedLimit`` (km/h).
    * - ``SegmentSettings``
-     - Extends ``BaseSettings``. Used for intersections and multi-segment networks. Adds ``ConnectCrosswalks``, ``PedestrianCornerLineInterval``, ``PedestrianCornerSpawnChance``, ``FilletCorners``, ``MinCornerRadius``.
+     - Extends ``BaseSettings``. Used for intersections and multi-segment networks. Adds ``FilletCorners``, ``MinCornerRadius``.
    * - ``NodeSettings``
      - Represents one entry/exit ``TrafficNode`` side of a segment: ``Position``, ``Rotation``, per-node ``Settings`` (``BaseSettings``), and optional custom outgoing ``Paths`` (``List<PathData>``).
    * - ``PathData``
@@ -140,7 +140,6 @@ When importing roads from an external road tool that already provides per-lane w
        DividerWidth = dividerWidth,
        IsOneWay = false,
        GenerateInnerTrafficSpawnNodes = true,
-       AddPedestrianAlongLine = true,
        FilletCorners = false // Keep exact source geometry when matching an external road mesh
    };
 
@@ -173,7 +172,6 @@ Use ``CreateIntersection`` with a list of ``NodeSettings`` to generate any junct
    {
        LaneCount = 2,
        LaneWidth = 3.8f,
-       AddCrosswalk = true
    };
 
    var nodes = new List<RoadSceneUtils.NodeSettings>
@@ -185,7 +183,6 @@ Use ``CreateIntersection`` with a list of ``NodeSettings`` to generate any junct
 
    var segmentSettings = new RoadSceneUtils.SegmentSettings
    {
-       ConnectCrosswalks = true
    };
 
    RoadSegmentCreator intersection = RoadSceneUtils.CreateIntersection(
@@ -199,7 +196,7 @@ When straight segments or splines already exist in the scene, ``RoadSceneUtils``
 
 .. code-block:: csharp
 
-   var settings = new RoadSceneUtils.SegmentSettings(connectCrosswalks: true);
+   var settings = new RoadSceneUtils.SegmentSettings();
 
    // Connect existing straight road segments (auto-detects closest endpoints)
    RoadSegmentCreator crossroadA = RoadSceneUtils.CreateIntersection(
@@ -241,7 +238,6 @@ From a Multi-Spline Container
    {
        LaneCount = 2,
        LaneWidth = 3.8f,
-       ConnectCrosswalks = true,
        FilletCorners = true
    };
 
@@ -285,7 +281,7 @@ For external polyline sources (grids, GIS/OSM imports, procedural layouts), pass
 
    List<RoadSegmentCreator> segments = RoadSceneUtils.CreateMultiSegment(
        rawPaths,
-       new RoadSceneUtils.SegmentSettings { LaneCount = 1, LaneWidth = 4f, ConnectCrosswalks = true },
+       new RoadSceneUtils.SegmentSettings { LaneCount = 1, LaneWidth = 4f },
        new RoadSceneUtils.MultiSplineSettings { FindIntersectionPoints = true },
        parent: roadParent.transform);
 

@@ -3,6 +3,35 @@
 Change Log
 **********
 
+[1.9.9] - 07-12-2026
+--------------------
+
+Added
+~~~~~
+
+* Added signed .unitypackage files to prevent import warnings during installation in Unity 6.6+.
+* ArcadeVehicleController: added a steering speed parameter.
+* ArcadeVehicleController: Added PerWheel and PerAxle transient anti-slip modes to fix idle yaw drift on uneven slopes, with fast-path optimizations for flat surfaces.
+* Added Play Mode check for Main Scene / SubScene config synchronization mismatches.
+* Added Entities 7.0+ (Unity 7 alpha 16+) support.
+
+Changed
+~~~~~~~
+
+* Improved oncoming-lane overtaking logic.
+* Improved editor road generation API.
+* Improved audio synchronization for sound entity tracking and the custom audio listener.
+* Temporarily disabled Zenject installation for Unity 7.
+
+Fixed
+~~~~~
+
+* Fixed an issue where vehicles could select an incorrect target point when changing lanes (regression from v1.9.1).
+* Fixed an issue where reverse movement didn’t work for vehicles with custom behavior.
+* Added SoundListenerOffset to SoundLevelConfig for the custom audio listener that follows the player, preventing abrupt left/right stereo switching when close to a sound source.
+* Fixed non-deterministic subscene baking in TrafficRoadDebuggerBaker caused by InstanceID usage.
+* Fixed missing idle state for traffic.
+
 [1.9.5] - 04-11-2026
 --------------------
 

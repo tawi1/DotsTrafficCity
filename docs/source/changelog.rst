@@ -9,6 +9,7 @@ Change Log
 Added
 ~~~~~
 
+* Added signed .unitypackage files to prevent import warnings during installation in Unity 6.6+.
 * ArcadeVehicleController: added a steering speed parameter.
 
 Changed
@@ -18,7 +19,6 @@ Changed
 * Improved oncoming-lane overtaking logic.
 * Improved editor road generation API.
 * Improved audio synchronization for sound entity tracking and the custom audio listener.
-* Signed included `.unitypackage` files for Unity 6.6+ compatibility.
 * Temporarily disabled Zenject installation for Unity 7.
 
 Fixed

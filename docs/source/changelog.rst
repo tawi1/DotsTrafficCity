@@ -3,6 +3,31 @@
 Change Log
 **********
 
+[1.9.9] - 07-12-2026
+--------------------
+
+Added
+~~~~~
+
+* ArcadeVehicleController: added a steering speed parameter.
+
+Changed
+~~~~~~~
+
+* Improved vehicle alignment and steering smoothness during parking maneuvers.
+* Improved oncoming-lane overtaking logic.
+* Improved editor road generation API.
+* Improved audio synchronization for sound entity tracking and the custom audio listener.
+* Signed included `.unitypackage` files for Unity 6.6+ compatibility.
+* Temporarily disabled Zenject installation for Unity 7.
+
+Fixed
+~~~~~
+
+* Fixed an issue where vehicles could select an incorrect target point when changing lanes (regression from v1.9.1).
+* Fixed inverted steering direction during reverse parking.
+* Fixed an issue where reverse movement didn't work for vehicles with custom behavior.
+
 [1.9.8] - 25-11-2026
 --------------------
 

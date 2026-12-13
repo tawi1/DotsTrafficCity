@@ -4,6 +4,7 @@ NetCode For Entities
 =====
 
 * Install `NetCode for Entities <https://docs.unity3d.com/Packages/com.unity.netcode@1.13/manual/index.html>`_ package.
+* Add ``UNITY_NETCODE`` to **Scripting Define Symbols** (``Edit > Project Settings > Player > Script Compilation``).
 * Unpack ``DotsCity/Packages/Upgrades/NetcodePrefabs`` package.
 * In the player settings set `Run In Background`.
 
@@ -23,7 +24,10 @@ NetCode Sample
 
 The sample utilizes a custom initialization flow to automate the connection process between client and server.
 
-* **GameBootstrap**: Inherits from ``ClientServerBootstrap``. It automatically configures the network settings, such as setting the ``AutoConnectPort`` to **7979**, ensuring that the client and server worlds are synchronized upon startup without manual intervention.
+* **ClientBootstrap** (``ClientBootstrap.cs``): Inherits from ``ClientServerBootstrap``. It automatically configures the network settings, such as setting the ``AutoConnectPort`` to **7979**, ensuring that the client and server worlds are synchronized upon startup without manual intervention.
+
+	.. note::
+		**NetCode for Entities v7+:** ``ClientBootstrap`` (``GameBootstrap``) is not used. Auto-connect settings, ports, and host world mode are configured directly via the ``NetcodeConfig`` asset.
 
 Connection Management (GoInGameSystem)
 --------------------------------------
@@ -33,6 +37,9 @@ To start synchronized gameplay, the connection must be transitioned to the "In-G
 * **GoInGameSystem**: This system monitors the established network connection. 
 * Once a ``NetworkId`` is assigned to a connection entity, it adds the ``NetworkStreamInGame`` component.
 * **Ghost Synchronization**: This transition is critical; without it, NetCode will not transmit ghost snapshots (player entities, vehicles, or traffic) between the server and clients.
+
+.. note::
+	**NetCode for Entities v7+:** ``GoInGameSystem`` is not used. Connection state replication and transitioning connections to ``NetworkStreamInGame`` are handled automatically through the ``NetcodeConfig`` asset (``Automatic State Replication``).
 
 Client Manager (PlayerClientSpawnListenerSystem)
 ------------------------------------------------

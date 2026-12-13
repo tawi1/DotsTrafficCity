@@ -21,6 +21,9 @@ Installation & Setup
    .. note:: 
       By default, only the ``FishNetDemo`` sample works out of the box with FishNet without extra setup.
 
+.. important::
+   Whenever you add or modify prefabs, or encounter FishNet prefab-related errors, click **Tools > Fish-Networking > Utility > Reserialize NetworkObjects**.
+
 Architecture & Component Breakdown
 ----------------------------------
 

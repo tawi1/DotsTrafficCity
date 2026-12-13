@@ -27,7 +27,7 @@ The sample utilizes a custom initialization flow to automate the connection proc
 * **ClientBootstrap** (``ClientBootstrap.cs``): Inherits from ``ClientServerBootstrap``. It automatically configures the network settings, such as setting the ``AutoConnectPort`` to **7979**, ensuring that the client and server worlds are synchronized upon startup without manual intervention.
 
 	.. note::
-		**NetCode for Entities v7+:** ``ClientBootstrap`` (``GameBootstrap``) is not used. Auto-connect settings, ports, and host world mode are configured directly via the ``NetcodeConfig`` asset.
+		**NetCode for Entities v7+:** ``ClientBootstrap`` (``ClientBootstrap``) is not used. Auto-connect settings, ports, and host world mode are configured directly via the ``NetcodeConfig`` asset.
 
 Connection Management (GoInGameSystem)
 --------------------------------------

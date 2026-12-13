@@ -19,6 +19,8 @@ Installation
 	.. note:: 
 		By default, only the `NGODemo` scene works out of the box.
 
+By default, the base vehicle prefab does not include a ``NetworkRigidbody`` component because it has no ``Rigidbody`` attached. For improved vehicle synchronization, manually add ``NetworkRigidbody`` to each vehicle prefab that uses a ``Rigidbody`` (with **Use Rigid Body For Motion** and **Auto Update Kinematic State** enabled).
+
 Architecture & Code Structure
 -----------------------------
 
@@ -51,6 +53,9 @@ Components and adapters attached directly to **Vehicle Prefabs**:
 
 * **NgoNetworkVehicleObserver**: Attached to vehicle prefabs. Synchronizes unique vehicle IDs via `NetworkVariable<int>` and triggers client-side vehicle spawn/despawn hooks in `NgoVehicleNetworkSync`.
 * **NgoVehicleInputSyncAdapter**: Attached to vehicle prefabs. Synchronizes vehicle control inputs (throttle, steering, handbrake) from owner clients to the server via ServerRPCs and distributes them using `NetworkVariable`.
+
+.. tip::
+   By default, the base vehicle prefab does not include a ``NetworkRigidbody`` component because it does not have a ``Rigidbody`` attached. For improved vehicle synchronization, add the ``NetworkRigidbody`` component individually to each vehicle prefab that uses a ``Rigidbody`` (with **Use Rigid Body For Motion** and **Auto Update Kinematic State** enabled).
 
 Scene & Culling Adapters
 ~~~~~~~~~~~~~~~~~~~~~~~~

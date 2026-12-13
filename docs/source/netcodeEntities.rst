@@ -1,118 +1,131 @@
 .. _netcode:
 
-NetCode For Entities
-=====
+Netcode for Entities
+====================
 
-* Install `NetCode for Entities <https://docs.unity3d.com/Packages/com.unity.netcode@1.13/manual/index.html>`_ package.
+This integration provides multiplayer networking for **Pure DOTS** simulations powered by Unity Netcode for Entities. Traffic and vehicle physics run natively in ECS worlds and are synchronized across clients via ghost snapshots.
+
+.. note::
+    This mode requires **DOTS Simulation** to be enabled in the general settings and DOTS entity types selected in the traffic settings. Hybrid Mono physics vehicles (``HybridEntityMonoPhysics``) are not supported.
+
+* Install the `Netcode for Entities <https://docs.unity3d.com/Packages/com.unity.netcode@1.13/manual/index.html>`_ package.
 * Add ``UNITY_NETCODE`` to **Scripting Define Symbols** (``Edit > Project Settings > Player > Script Compilation``).
-* Unpack ``DotsCity/Packages/Upgrades/NetcodePrefabs`` package.
-* In the player settings set `Run In Background`.
 
-	.. image:: /images/multiplayer/netcode1.png
+  .. note::
+      Only add ``UNITY_NETCODE`` when using **Netcode for Entities**. Do not add this define in **Netcode for GameObjects (NGO 3.0+)** projects, even if ``com.unity.netcode`` is installed automatically as a package dependency.
 
-* In the :ref:`Cull config <cullConfig>`, make sure the `Multiplayer Calculate Distance` or `Multiplayer Camera View` mode is selected.
-* Add a new gameobject to the subscene with the `NetcodeCullPointPrefab` component and assign the `NetcodeCullPoint` prefab to it. The sample scene contains this prefab by default.
-* From the Unity toolbar, select ``Window > Multiplayer > Play Mode Tools``. Make sure that the `Play Mode Type` is set to ``Client & Server`` (if you are running a local simulation).
-* Install `Multiplayer Play Mode <https://docs.unity3d.com/Packages/com.unity.multiplayer.playmode@2.0/manual/index.html>`_ package to simulate a few players locally **(optional)**. 
-* Import & open `NetCode demo scene` for sample.
+* Import the Netcode sample.
+* Unpack the ``DotsCity/Packages/Upgrades/NetcodePrefabs`` package.
+* In **Player Settings**, enable **Run In Background**.
 
-	.. note:: 
-		By default, only `NetCode demo scene` sample works out of the box.
+  .. image:: /images/multiplayer/netcode1.png
 
-NetCode Sample
-============================
+* In the :ref:`Cull config <cullConfig>`, make sure **Multiplayer Calculate Distance** or **Multiplayer Camera View** mode is selected.
+* Add a new GameObject to the SubScene with the ``NetcodeCullPointPrefab`` component and assign the ``NetcodeCullPoint`` prefab to it. The sample scene contains this prefab by default.
+* From the Unity toolbar, select ``Window > Multiplayer > Play Mode Tools``. Make sure **Play Mode Type** is set to **Client & Server** when running a local simulation.
+* Install the `Multiplayer Play Mode <https://docs.unity3d.com/Packages/com.unity.multiplayer.playmode@2.0/manual/index.html>`_ package to simulate multiple players locally **(optional)**.
+* Open the **Netcode demo scene**.
+
+  .. note::
+      By default, only the **Netcode demo scene** sample works out of the box.
+
+Netcode Sample
+==============
 
 The sample utilizes a custom initialization flow to automate the connection process between client and server.
 
-* **ClientBootstrap** (``ClientBootstrap.cs``): Inherits from ``ClientServerBootstrap``. It automatically configures the network settings, such as setting the ``AutoConnectPort`` to **7979**, ensuring that the client and server worlds are synchronized upon startup without manual intervention.
+* **ClientBootstrap** (``ClientBootstrap.cs``): Inherits from ``ClientServerBootstrap``. It automatically configures network settings, such as setting ``AutoConnectPort`` to **7979**, ensuring that the client and server worlds connect upon startup without manual intervention.
 
-	.. note::
-		**NetCode for Entities v7+:** ``ClientBootstrap`` (``ClientBootstrap``) is not used. Auto-connect settings, ports, and host world mode are configured directly via the ``NetcodeConfig`` asset.
+  .. note::
+      **Netcode for Entities v7+:** ``ClientBootstrap`` is not used. Auto-connect settings, ports, and host world mode (**Single-World Host Mode** by default) are configured directly via the ``NetcodeConfig`` asset.
 
 Connection Management (GoInGameSystem)
 --------------------------------------
 
 To start synchronized gameplay, the connection must be transitioned to the "In-Game" state.
 
-* **GoInGameSystem**: This system monitors the established network connection. 
+* **GoInGameSystem**: Monitors established network connections.
 * Once a ``NetworkId`` is assigned to a connection entity, it adds the ``NetworkStreamInGame`` component.
-* **Ghost Synchronization**: This transition is critical; without it, NetCode will not transmit ghost snapshots (player entities, vehicles, or traffic) between the server and clients.
+* **Ghost Synchronization**: This transition is critical; without it, Netcode will not transmit ghost snapshots (player entities, vehicles, or traffic) between the server and clients.
 
 .. note::
-	**NetCode for Entities v7+:** ``GoInGameSystem`` is not used. Connection state replication and transitioning connections to ``NetworkStreamInGame`` are handled automatically through the ``NetcodeConfig`` asset (``Automatic State Replication``).
+    **Netcode for Entities v7+:** ``GoInGameSystem`` is not used. Connection state replication and transitioning connections to ``NetworkStreamInGame`` are handled automatically through the ``NetcodeConfig`` asset (**Automatic State Replication**).
 
 Client Manager (PlayerClientSpawnListenerSystem)
 ------------------------------------------------
 
-The **Client Manager** logic is encapsulated in the ``PlayerClientSpawnListenerSystem``. It is responsible for handling the local representation of the player once the server spawns the ghost.
+The **Client Manager** logic is encapsulated in ``PlayerClientSpawnListenerSystem``. It handles local initialization for the player once the server spawns the ghost.
 
-* **Local Ownership**: It identifies the specific ``PlayerTag`` entity that belongs to the local user by filtering for the ``GhostOwnerIsLocal`` component.
-* **Local Component Initialization**: 
-    * Adds the ``PlayerTagLocal`` marker to distinguish the local player from other network ghosts.
-    * Initializes local-only interaction data: ``EnterVehicleData`` and ``CanEnterVehicleTag``.
-* **OnPlayerSpawn Event**: This system provides a C# event hook, which is the recommended place to attach a Camera Follow script or initialize the local Gameplay UI (HUD).
+* **Local Ownership**: Identifies the specific ``PlayerTag`` entity belonging to the local user by checking ``GhostOwnerIsLocal`` (and matching ``GhostOwner.NetworkId`` with the local connection).
+* **Local Component Initialization**:
+  * Adds the ``PlayerTagLocal`` marker to distinguish the local player from other network ghosts.
+  * Initializes local-only interaction components: ``EnterVehicleData`` and ``CanEnterVehicleTag``.
+* **OnPlayerSpawn Event**: Provides a C# event hook, which is the recommended place to attach a camera follow script or initialize local gameplay UI (HUD).
 
 Player Spawning (Server-Side)
 -----------------------------
 
-Spawning is controlled by the **PlayerSpawnSystem** on the server.
+Spawning is controlled by ``PlayerSpawnSystem`` on the server.
 
-* **RPC Driven**: The process starts when the server receives a ``PlayerReadyRpc`` from a client.
-* **Spawn Points**: The system uses a ``SpawnIndexTracker`` and a buffer of ``SpawnPointElement`` to determine the player's starting position.
-* **Ownership**: The server assigns a ``GhostOwner`` component to the spawned prefab, ensuring the client has authority for movement prediction.
+* **RPC Driven**: Starts when the server receives a ``PlayerReadyRpc`` from a client.
+* **Spawn Points**: Uses ``SpawnIndexTracker`` and a buffer of ``SpawnPointElement`` to determine the player's starting position.
+* **Ownership**: Assigns a ``GhostOwner`` component to the spawned prefab so the client has authority for movement prediction.
 
-Player Interaction System
--------------------------
+Player Interaction System (VehicleDetectionSystem)
+--------------------------------------------------
 
-The Client Manager coordinates how the player interacts with the environment, specifically vehicles:
+``VehicleDetectionSystem`` handles how the local player detects nearby vehicles to enter:
 
-* **Proximity Detection**: Using settings from ``VehicleDetectionConfig``, the client performs local raycasts or distance checks to find nearby interactable vehicles.
+* **Proximity Detection**: Using settings from ``VehicleDetectionConfig`` (baked via ``VehicleDetectionAuthoring``), the client performs local physics raycasts to find nearby vehicles that have ``VehicleInputReader`` and no current driver in ``VehicleOwner``.
 * **State Management**:
-    * When a vehicle is in range, the ``CanEnterVehicleTag`` is enabled.
-    * The entity of the target vehicle is stored in ``EnterVehicleData``.
-    * This local state is used to show "Press [E] to Enter" UI prompts.
+  * When an available vehicle is in range, ``CanEnterVehicleTag`` is enabled.
+  * The target vehicle entity is stored in ``EnterVehicleData``.
+  * This local state is used to display "Press [E] to Enter" UI prompts.
 
-Vehicle Entry/Exit Flow
------------------------
+.. note::
+    After a player enters a traffic vehicle, ``EnterVehicleServerSystem`` updates the vehicle collider's ``BelongsTo`` filter to ``RaycastFilter`` from ``TrafficRaycastConfig``. Make sure ``VehicleLayer`` in ``VehicleDetectionAuthoring`` overlaps with ``RaycastFilter`` so players can detect and re-enter the vehicle later.
 
-Interactions follow a **Request-Response** pattern to ensure server authority while maintaining client responsiveness:
+Vehicle Entry Flow
+------------------
+
+Vehicle entry follows a **Request-Response** pattern to maintain server authority while keeping client controls responsive:
 
 1. **Local Action**: When the player presses the interaction key, the client sends an ``EnterVehicleRequest`` RPC to the server.
-2. **Server Validation**: The server checks if the vehicle is available and if the player is in range.
-3. **Ghost Ownership Transfer**: Upon successful entry, the server updates the ``GhostOwner`` of the vehicle to match the player's ``NetworkId``. This allows the player to have **predicted movement** while driving, eliminating input lag.
-4. **Client Synchronization**: The ``PlayerCarClientListenerSystem`` detects the change in the ``PlayerInCar`` component and:
-    * Updates local tags (``PlayerVehicleTag``).
-    * Synchronizes visual states (hiding the player model or parenting it to the seat).
+2. **Server Processing**: ``EnterVehicleServerSystem`` verifies that the target vehicle entity exists, removes ``TrafficTag`` to disable traffic AI, enables ``TrafficCustomRaycastTargetTag`` and ``TrafficObstacleTag``, switches the collider filter to ``RaycastConfig.RaycastFilter``, and applies player vehicle physics settings.
+3. **Ghost Ownership Transfer**: The server assigns ``VehicleOwner`` and updates the vehicle's ``GhostOwner`` to match the player's ``NetworkId``. This enables **predicted movement** while driving, reducing input lag.
+4. **Client Synchronization**: ``PlayerCarClientListenerSystem`` detects the change in ``PlayerInCarTag`` and:
+   * Updates local tags (``PlayerVehicleTag``).
+   * Synchronizes visual states (hiding the player model or parenting it to the seat).
 
-Visual & Physical Parenting
----------------------------
+Visual & Physical Parenting (NetcodeInteractUtils)
+--------------------------------------------------
 
-The **Client Manager** works with ``NetcodeInteractUtils`` to handle the transition between walking and driving:
+``NetcodeInteractUtils`` handles the physical and visual transition between walking and driving:
 
-* **Hierarchy**: The player entity is parented to the vehicle entity.
-* **Smoothing**: The system disables ``PhysicsGraphicalSmoothing`` on the player while inside a car to prevent "ghosting" effects where the character model lags behind the fast-moving vehicle.
-* **Collision Layers**: It temporarily moves the player to a "No Physics" world index to prevent the character's collider from interfering with the vehicle's physics body.
+* **Hierarchy**: Parents the player entity to the vehicle entity.
+* **Smoothing**: Disables ``PhysicsGraphicalSmoothing`` on the player while inside a car to prevent visual lag where the character trails behind a fast-moving vehicle.
+* **Collision Layers**: Temporarily moves the player to a "No Physics" world index so the character's collider does not interfere with the vehicle's physics body.
 
 Manual Control & Input Routing
 ------------------------------
 
-Once the Client Manager identifies the local player and the entry RPC is processed, the input routing changes:
+Once the local player is initialized and vehicle entry is processed, input routing switches between walking and driving:
 
-* **Walking Mode**: The ``PlayerControllerSystem`` reads ``PlayerInput`` and directly modifies ``PhysicsVelocity``.
+* **Walking Mode**: ``PlayerControllerSystem`` reads ``PlayerInput`` and directly modifies ``PhysicsVelocity``.
 * **Driving Mode**:
-    * The ``PlayerInCarTag`` is enabled.
-    * The ``PlayerCarInputSystem`` continues to update the player's ``PlayerInput``.
-    * The server-side ``ServerSyncPlayerVehicleInputSystem`` reads the input from the driver (Player entity) and copies it to the vehicle's ``VehicleInputReader``.
-* **Authority**: This ensures that even while driving, the player's inputs are handled via the same networked component, maintaining consistency.
+  * ``PlayerInCarTag`` is enabled.
+  * ``PlayerCarInputSystem`` updates the player's ``PlayerInput``.
+  * The server-side ``ServerSyncPlayerVehicleInputSystem`` reads input from the driver (Player entity) and copies it to the vehicle's ``VehicleInputReader``.
+* **Authority**: Routing driving inputs through the same networked player input component keeps prediction and server authority consistent.
 
 Input Flow
 ----------
 
-This diagram illustrates how user keystrokes travel from the local hardware to the physical simulation on the server.
+This diagram illustrates how user keystrokes travel from local hardware to the physics simulation on the server.
 
 .. code-block:: text
 
-    [ Hardware Input ] 
+    [ Hardware Input ]
            |
            v
     [ Unity Input System ] -> Reads Action Map ("Player")
@@ -141,10 +154,10 @@ The vehicle entry process utilizes a request-response pattern to maintain server
 
 .. code-block:: text
 
-    1. [ Detection ] : Client Manager checks proximity via 'VehicleDetectionConfig'.
+    1. [ Detection ] : VehicleDetectionSystem raycasts nearby vehicles via 'VehicleDetectionConfig'.
     2. [ UI Prompt ] : 'CanEnterVehicleTag' enables "Press E" interaction.
     3. [ Request ]   : Client sends 'EnterVehicleRequest' RPC to the Server.
-    4. [ Validation ]: Server checks vehicle availability and player distance.
+    4. [ Processing ]: EnterVehicleServerSystem disables traffic AI and switches collider filter.
     5. [ Authority ] : Server updates 'GhostOwner' of the vehicle to Player's NetworkId.
     6. [ Parenting ] : 'NetcodeInteractUtils' attaches Player to Vehicle hierarchy.
     7. [ Sync ]      : Server sends Snapshot -> All clients hide player visuals.

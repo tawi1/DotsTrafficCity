@@ -160,13 +160,13 @@ Fixed
 
 * Fixed sorting of intersecting paths relative to the current path.
 
-[1.9.0] - 05-09-2026
+[1.9.0] - 06-09-2026
 --------------------
 
 Added
 ~~~~~
 
-* Added universal networking sample for Mono networking.
+* Added a universal networking sample for future integrations with Mono networking.
 * Added FishNet networking implementation sample for Mono vehicles.
 * Added TrafficCustomBehaviorAuthoring component to allow per-entity driving behavior customization during vehicle spawn.
 * Added gear sound simulation for traffic vehicles.
@@ -176,7 +176,7 @@ Fixed
 
 * Fixed Netcode for Entities compatibility.
 * Fixed weight on pedestrian sub-nodes causing incorrect navigation.
-* Fixed hybrid attachment for Rukhanka for Unity 6.3+.
+* Fixed hybrid attachment for Rukhanka in Unity 6.3+.
 
 [1.8.5] - 14-08-2026
 --------------------
@@ -389,7 +389,7 @@ Fixed
 * Fixed warning message for ReactionCollisionSystem.
 * Fixed warning messages for Unity 6.4.
 
-[1.7.2] - 15-05-2026
+[1.7.2] - 16-05-2026
 --------------------
 
 Added
@@ -544,7 +544,7 @@ Fixed
 * Fixed auto-crossroad generation for left-hand driving.
 * Fixed a minor memory leak in the traffic test scene.
 
-[1.6.0] - 09-11-2025
+[1.6.0] - 09-10-2025
 --------------------
 
 Added
@@ -583,6 +583,14 @@ Fixed
 * Fixed simple mono preset.
 * Fixed cyclic obstacle avoidance case.
 * Fixed `Road Constructor` generation in some cases.
+
+[1.5.0b] - 02-10-2025
+---------------------
+
+Fixed
+~~~~~
+
+* Fixed a build compilation issue due to the missing scripting define `UNITY_EDITOR`.
 
 [1.5.0] - 30-09-2025
 --------------------
@@ -710,7 +718,7 @@ Fixed
 * Fixed player interaction with cars when the car ignition option is disabled.
 * Fixed starting shooting before reload finished for the built-in controller in the sample scene.
 
-[1.4.1] - 17-03-2025
+[1.4.1] - 18-03-2025
 --------------------
 
 Added
@@ -907,7 +915,7 @@ Added
 ~~~~~
 
 * Added support for `Multi-road segments` by adding 1 `RuntimeSegment` at a time in `Runtime Road mode`.
-* Added new `RuntimeTile Chunk Road demo` to demonstrate road chunks added at runtime.
+* Added new `Runtime Chunk Road demo` to demonstrate road chunks added at runtime.
 * Added a new option to leave the car idle for a certain amount of time when parking if pedestrians are disabled for the scene.
 * Parking can be used on sloped surfaces.
 * Added auto-curve type detection for :ref:`Path creator <pathCreator>`.
@@ -1035,8 +1043,8 @@ Added
 Fixed
 ~~~~~
 
-* Agents Navigation integration editor error fix.
 * Minor player arcade car prefab fix.
+* Agents Navigation integration editor error fix.
 * Traffic node viewer fix.
 
 Changed
@@ -1311,7 +1319,7 @@ Added
 * Added GPU animation :ref:`transition preview <animationTransitionEditor>`.
 * New optimized shaders for crowds.
 * GPU data preparation for LODs.
-* New user-friendly animation shader control.
+* New user-friendly animation shader playback control.
 
 Changed
 ~~~~~~~
@@ -1342,6 +1350,7 @@ Fixed
 ~~~~~
 
 * Traffic mask settings editor fix.
+* FMOD assertion fix.
 * Script refactoring.
 
 [1.0.1] - 20-03-2024

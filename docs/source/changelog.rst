@@ -3,6 +3,20 @@
 Change Log
 **********
 
+[1.9.10] - 14-12-2026
+---------------------
+
+Added
+~~~~~
+
+* Added Netcode for Entities v7+ & Netcode for GameObjects v3+ support.
+
+Fixed
+~~~~~
+
+* Fixed a conflict between MoveInsidePath and NavMesh obstacle avoidance that could cause pedestrians to get permanently stuck against walls near path boundaries.
+* Fixed steering input synchronization for the player vehicle in Mono networking (FishNet, NGO).
+
 [1.9.9] - 07-12-2026
 --------------------
 

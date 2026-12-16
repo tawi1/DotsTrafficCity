@@ -3,6 +3,16 @@
 Change Log
 **********
 
+[1.9.11] - 16-12-2026
+---------------------
+
+Changed
+~~~~~~~
+
+* Significantly improved NPC obstacle detection performance in high-density traffic.
+* Improved crowd avoidance logic.
+* Improved performance of the local avoidance method.
+
 [1.9.10] - 14-12-2026
 ---------------------
 

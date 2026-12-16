@@ -6,8 +6,8 @@ project = 'DOTS Traffic City'
 copyright = '2026, 604Spirit'
 author = '604Spirit'
 
-release = '1.9.10'
-version = '1.9.10'
+release = '1.9.11'
+version = '1.9.11'
 
 # -- General configuration
 

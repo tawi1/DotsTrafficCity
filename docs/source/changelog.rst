@@ -3,7 +3,7 @@
 Change Log
 **********
 
-[1.9.11] - 16-12-2026
+[1.9.11] - 17-12-2026
 ---------------------
 
 Changed
@@ -12,6 +12,11 @@ Changed
 * Significantly improved NPC obstacle detection performance in high-density traffic.
 * Improved crowd avoidance logic.
 * Improved performance of the local avoidance method.
+
+Fixed
+~~~~~
+
+* Fixed TrafficChangeLaneComponent TypeIndex mismatch when loading SubScenes in builds for Unity 6.7+.
 
 [1.9.10] - 14-12-2026
 ---------------------

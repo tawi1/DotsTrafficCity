@@ -17,6 +17,7 @@ Fixed
 ~~~~~
 
 * Fixed TrafficChangeLaneComponent TypeIndex mismatch when loading SubScenes in builds for Unity 6.7+.
+* Fixed trailers not working properly in DOTS mode when physics culling is enabled.
 
 [1.9.10] - 14-12-2026
 ---------------------

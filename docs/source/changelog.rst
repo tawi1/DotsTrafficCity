@@ -10,7 +10,8 @@ Changed
 ~~~~~~~
 
 * Significantly improved NPC obstacle detection performance in high-density traffic.
-* Improved crowd avoidance logic.
+* Improved crowd avoidance stability and edge-case handling.
+* Increased the default `Look Ahead Pedestrian` value to `3` in the crowd avoidance config for smoother pedestrian avoidance.
 * Improved performance of the local avoidance method.
 
 Fixed

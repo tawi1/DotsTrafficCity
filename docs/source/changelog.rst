@@ -3,15 +3,15 @@
 Change Log
 **********
 
-[1.9.11] - 17-12-2026
+[1.9.11] - 18-12-2026
 ---------------------
 
 Changed
 ~~~~~~~
 
 * Significantly improved NPC obstacle detection performance in high-density traffic.
-* Improved crowd avoidance stability and edge-case handling.
-* Increased the default `Look Ahead Pedestrian` value to `3` in the crowd avoidance config for smoother pedestrian avoidance.
+* Improved vehicle and crowd avoidance stability with smoother cornering and reduced jitter.
+* Adjusted default crowd avoidance config values (`Look Ahead Pedestrian` to `3`, `Spring Multiplier` to `15`) for smoother pedestrian avoidance and boundary return.
 * Improved performance of the local avoidance method.
 
 Fixed

@@ -3,6 +3,15 @@
 Change Log
 **********
 
+[1.9.12] - 23-12-2026
+---------------------
+
+Changed
+~~~~~~~
+
+* Improved the installation process.
+* Removed license verification.
+
 [1.9.11] - 18-12-2026
 ---------------------
 

@@ -3,6 +3,26 @@
 Change Log
 **********
 
+[1.9.12] - 24-12-2026
+---------------------
+
+Added
+~~~~~
+
+* Added Netcode for Entities v7+ support.
+
+Changed
+~~~~~~~
+
+* Improved the installation process.
+* Removed license verification.
+
+Fixed
+~~~~~
+
+* Fixed TrafficChangeLaneComponent TypeIndex mismatch when loading SubScenes in builds for Unity 6.7+.
+* Fixed trailers not working properly in DOTS mode when physics culling is enabled.
+
 [1.9.9] - 07-12-2026
 --------------------
 

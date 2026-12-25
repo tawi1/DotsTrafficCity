@@ -3,6 +3,21 @@
 Change Log
 **********
 
+[1.9.13] - 25-12-2026
+---------------------
+
+Changed
+~~~~~~~
+
+* Improved ECS job dependency handling across traffic, pedestrian, hash map, and culling systems for better stability and thread safety.
+
+Fixed
+~~~~~
+
+* Fixed a potential InvalidOperationException in TrafficEmergencyAvoidanceSystem caused by a read-only ForcePhysicsLookup field.
+* Fixed crowd avoidance not working when traffic is disabled.
+* Netcode for Entities: fixed ClientManager and LobbyHandler behavior in server-only mode.
+
 [1.9.12] - 23-12-2026
 ---------------------
 

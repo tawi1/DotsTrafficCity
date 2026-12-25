@@ -3,7 +3,7 @@
 Change Log
 **********
 
-[1.9.12] - 24-12-2026
+[1.9.13] - 25-12-2026
 ---------------------
 
 Added
@@ -14,6 +14,7 @@ Added
 Changed
 ~~~~~~~
 
+* Improved ECS job dependency handling across traffic, pedestrian, hash map, and culling systems for better stability and thread safety.
 * Improved the installation process.
 * Removed license verification.
 
@@ -22,6 +23,7 @@ Fixed
 
 * Fixed TrafficChangeLaneComponent TypeIndex mismatch when loading SubScenes in builds for Unity 6.7+.
 * Fixed trailers not working properly in DOTS mode when physics culling is enabled.
+* Fixed a potential InvalidOperationException in TrafficEmergencyAvoidanceSystem caused by a read-only ForcePhysicsLookup field.
 
 [1.9.9] - 07-12-2026
 --------------------
